@@ -1,0 +1,44 @@
+{
+  "name": "GAD-7",
+  "fullName": "Generalized Anxiety Disorder 7-item scale",
+  "description": "The GAD-7 is a validated screening tool and severity measure for generalized anxiety disorder. It is also useful as a screening measure for panic disorder, social anxiety disorder, and post-traumatic stress disorder.",
+  "instructions": "Over the last 2 weeks, how often have you been bothered by the following problems?",
+  "version": "DSM-5",
+  "reference": "Spitzer RL, Kroenke K, Williams JB, Lowe B. A brief measure for assessing generalized anxiety disorder: the GAD-7. Arch Intern Med. 2006;166(10):1092-1097.",
+  "options": [
+    { "value": 0, "label": "Not at all" },
+    { "value": 1, "label": "Several days" },
+    { "value": 2, "label": "More than half the days" },
+    { "value": 3, "label": "Nearly every day" }
+  ],
+  "questions": [
+    {
+      "index": 0,
+      "text": "Feeling nervous, anxious, or on edge"
+    },
+    {
+      "index": 1,
+      "text": "Not being able to stop or control worrying"
+    },
+    {
+      "index": 2,
+      "text": "Worrying too much about different things"
+    },
+    {
+      "index": 3,
+      "text": "Trouble relaxing"
+    },
+    {
+      "index": 4,
+      "text": "Being so restless that it is hard to sit still"
+    },
+    {
+      "index": 5,
+      "text": "Becoming easily annoyed or irritable"
+    },
+    {
+      "index": 6,
+      "text": "Feeling afraid, as if something awful might happen"
+    }
+  ]
+}

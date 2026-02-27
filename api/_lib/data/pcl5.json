@@ -1,0 +1,140 @@
+{
+  "name": "PCL-5",
+  "fullName": "PTSD Checklist for DSM-5",
+  "description": "The PCL-5 is a 20-item self-report measure that assesses the 20 DSM-5 symptoms of PTSD. It is used to monitor symptom change during and after treatment, screen individuals for PTSD, and make a provisional PTSD diagnosis.",
+  "instructions": "Below is a list of problems that people sometimes have in response to a very stressful experience. Keeping your worst event in mind, please indicate how much you have been bothered by that problem in the past month.",
+  "version": "DSM-5",
+  "reference": "Weathers FW, Litz BT, Keane TM, Palmieri PA, Marx BP, Schnurr PP. The PTSD Checklist for DSM-5 (PCL-5). National Center for PTSD. 2013.",
+  "cutoffScore": 33,
+  "options": [
+    { "value": 0, "label": "Not at all" },
+    { "value": 1, "label": "A little bit" },
+    { "value": 2, "label": "Moderately" },
+    { "value": 3, "label": "Quite a bit" },
+    { "value": 4, "label": "Extremely" }
+  ],
+  "clusters": {
+    "B": {
+      "name": "Intrusion",
+      "items": [0, 1, 2, 3, 4],
+      "requiredEndorsed": 1
+    },
+    "C": {
+      "name": "Avoidance",
+      "items": [5, 6],
+      "requiredEndorsed": 1
+    },
+    "D": {
+      "name": "Negative Cognitions and Mood",
+      "items": [7, 8, 9, 10, 11, 12, 13],
+      "requiredEndorsed": 2
+    },
+    "E": {
+      "name": "Arousal and Reactivity",
+      "items": [14, 15, 16, 17, 18, 19],
+      "requiredEndorsed": 2
+    }
+  },
+  "questions": [
+    {
+      "index": 0,
+      "cluster": "B",
+      "text": "Repeated, disturbing, and unwanted memories of the stressful experience?"
+    },
+    {
+      "index": 1,
+      "cluster": "B",
+      "text": "Repeated, disturbing dreams of the stressful experience?"
+    },
+    {
+      "index": 2,
+      "cluster": "B",
+      "text": "Suddenly feeling or acting as if the stressful experience were actually happening again (as if you were actually back there reliving it)?"
+    },
+    {
+      "index": 3,
+      "cluster": "B",
+      "text": "Feeling very upset when something reminded you of the stressful experience?"
+    },
+    {
+      "index": 4,
+      "cluster": "B",
+      "text": "Having strong physical reactions when something reminded you of the stressful experience (for example, heart pounding, trouble breathing, sweating)?"
+    },
+    {
+      "index": 5,
+      "cluster": "C",
+      "text": "Avoiding memories, thoughts, or feelings related to the stressful experience?"
+    },
+    {
+      "index": 6,
+      "cluster": "C",
+      "text": "Avoiding external reminders of the stressful experience (for example, people, places, conversations, activities, objects, or situations)?"
+    },
+    {
+      "index": 7,
+      "cluster": "D",
+      "text": "Trouble remembering important parts of the stressful experience?"
+    },
+    {
+      "index": 8,
+      "cluster": "D",
+      "text": "Having strong negative beliefs about yourself, other people, or the world (for example, having thoughts such as: I am bad, there is something seriously wrong with me, no one can be trusted, the world is completely dangerous)?"
+    },
+    {
+      "index": 9,
+      "cluster": "D",
+      "text": "Blaming yourself or someone else for the stressful experience or what happened after it?"
+    },
+    {
+      "index": 10,
+      "cluster": "D",
+      "text": "Having strong negative feelings such as fear, horror, anger, guilt, or shame?"
+    },
+    {
+      "index": 11,
+      "cluster": "D",
+      "text": "Loss of interest in activities that you used to enjoy?"
+    },
+    {
+      "index": 12,
+      "cluster": "D",
+      "text": "Feeling distant or cut off from other people?"
+    },
+    {
+      "index": 13,
+      "cluster": "D",
+      "text": "Trouble experiencing positive feelings (for example, being unable to feel happiness or have loving feelings for people close to you)?"
+    },
+    {
+      "index": 14,
+      "cluster": "E",
+      "text": "Irritable behavior, angry outbursts, or acting aggressively?"
+    },
+    {
+      "index": 15,
+      "cluster": "E",
+      "text": "Taking too many risks or doing things that could cause you harm?"
+    },
+    {
+      "index": 16,
+      "cluster": "E",
+      "text": "Being \"superalert\" or watchful or on guard?"
+    },
+    {
+      "index": 17,
+      "cluster": "E",
+      "text": "Feeling jumpy or easily startled?"
+    },
+    {
+      "index": 18,
+      "cluster": "E",
+      "text": "Having difficulty concentrating?"
+    },
+    {
+      "index": 19,
+      "cluster": "E",
+      "text": "Trouble falling or staying asleep?"
+    }
+  ]
+}

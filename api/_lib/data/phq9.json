@@ -1,0 +1,52 @@
+{
+  "name": "PHQ-9",
+  "fullName": "Patient Health Questionnaire-9",
+  "description": "The PHQ-9 is a multipurpose instrument for screening, diagnosing, monitoring, and measuring the severity of depression. It is based directly on the diagnostic criteria for major depressive disorder in the DSM-5.",
+  "instructions": "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
+  "version": "DSM-5",
+  "reference": "Kroenke K, Spitzer RL, Williams JB. The PHQ-9: validity of a brief depression severity measure. J Gen Intern Med. 2001;16(9):606-613.",
+  "options": [
+    { "value": 0, "label": "Not at all" },
+    { "value": 1, "label": "Several days" },
+    { "value": 2, "label": "More than half the days" },
+    { "value": 3, "label": "Nearly every day" }
+  ],
+  "questions": [
+    {
+      "index": 0,
+      "text": "Little interest or pleasure in doing things"
+    },
+    {
+      "index": 1,
+      "text": "Feeling down, depressed, or hopeless"
+    },
+    {
+      "index": 2,
+      "text": "Trouble falling or staying asleep, or sleeping too much"
+    },
+    {
+      "index": 3,
+      "text": "Feeling tired or having little energy"
+    },
+    {
+      "index": 4,
+      "text": "Poor appetite or overeating"
+    },
+    {
+      "index": 5,
+      "text": "Feeling bad about yourself - or that you are a failure or have let yourself or your family down"
+    },
+    {
+      "index": 6,
+      "text": "Trouble concentrating on things, such as reading the newspaper or watching television"
+    },
+    {
+      "index": 7,
+      "text": "Moving or speaking so slowly that other people could have noticed? Or the opposite - being so fidgety or restless that you have been moving around a lot more than usual"
+    },
+    {
+      "index": 8,
+      "text": "Thoughts that you would be better off dead, or of hurting yourself in some way"
+    }
+  ]
+}
