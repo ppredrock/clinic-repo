@@ -8,7 +8,7 @@ export function authenticate(req) {
   try {
     const token = header.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    return decoded;
+    return { userId: decoded.userId, email: decoded.email };
   } catch {
     return null;
   }

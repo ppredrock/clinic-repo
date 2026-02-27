@@ -1,6 +1,7 @@
-import dbConnect from '../_lib/db.js';
 import jwt from 'jsonwebtoken';
-import User from '../_lib/models/User.js';
+import bcrypt from 'bcryptjs';
+import getDb from '../_lib/db.js';
+import { ensureSchema } from '../_lib/schema.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -13,7 +14,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    await dbConnect();
+    await ensureSchema();
+    const sql = getDb();
 
     const { email, password } = req.body;
 
@@ -21,23 +23,35 @@ export default async function handler(req, res) {
       throw { status: 400, message: 'Email and password are required' };
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
-    if (!user) {
+    const rows = await sql`SELECT * FROM users WHERE email = ${email.toLowerCase()}`;
+    if (rows.length === 0) {
       throw { status: 401, message: 'Invalid email or password' };
     }
 
-    const isMatch = await user.comparePassword(password);
+    const user = rows[0];
+
+    const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       throw { status: 401, message: 'Invalid email or password' };
     }
 
     const token = jwt.sign(
-      { userId: user._id, email: user.email },
+      { userId: user.id, email: user.email },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
-    res.status(200).json({ token, user: user.toJSON() });
+    res.status(200).json({
+      token,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        specialization: user.specialization,
+        licenseNumber: user.license_number,
+        createdAt: user.created_at,
+      },
+    });
   } catch (err) {
     const status = err.status || 500;
     res.status(status).json({ error: err.message || 'Server error' });

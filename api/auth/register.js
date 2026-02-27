@@ -1,6 +1,7 @@
-import dbConnect from '../_lib/db.js';
 import jwt from 'jsonwebtoken';
-import User from '../_lib/models/User.js';
+import bcrypt from 'bcryptjs';
+import getDb from '../_lib/db.js';
+import { ensureSchema } from '../_lib/schema.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -13,7 +14,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    await dbConnect();
+    await ensureSchema();
+    const sql = getDb();
 
     const { name, email, password, specialization, licenseNumber } = req.body;
 
@@ -21,26 +23,36 @@ export default async function handler(req, res) {
       throw { status: 400, message: 'Name, email, and password are required' };
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
-    if (existingUser) {
+    const existing = await sql`SELECT id FROM users WHERE email = ${email.toLowerCase()}`;
+    if (existing.length > 0) {
       throw { status: 409, message: 'Email already registered' };
     }
 
-    const user = await User.create({
-      name,
-      email,
-      password,
-      specialization,
-      licenseNumber,
-    });
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    const rows = await sql`
+      INSERT INTO users (name, email, password, specialization, license_number)
+      VALUES (${name}, ${email.toLowerCase()}, ${hashedPassword}, ${specialization || null}, ${licenseNumber || null})
+      RETURNING id, name, email, specialization, license_number, created_at
+    `;
 
     const token = jwt.sign(
-      { userId: user._id, email: user.email },
+      { userId: rows[0].id, email: rows[0].email },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );
 
-    res.status(201).json({ token, user: user.toJSON() });
+    res.status(201).json({
+      token,
+      user: {
+        id: rows[0].id,
+        name: rows[0].name,
+        email: rows[0].email,
+        specialization: rows[0].specialization,
+        licenseNumber: rows[0].license_number,
+      },
+    });
   } catch (err) {
     const status = err.status || 500;
     res.status(status).json({ error: err.message || 'Server error' });

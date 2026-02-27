@@ -1,8 +1,27 @@
-import dbConnect from '../_lib/db.js';
+import getDb from '../_lib/db.js';
+import { ensureSchema } from '../_lib/schema.js';
 import { requireAuth } from '../_lib/auth.js';
-import Assessment from '../_lib/models/Assessment.js';
-import Patient from '../_lib/models/Patient.js';
 import { scorePHQ9, scoreGAD7, scorePCL5, generateDiagnosis } from '../_lib/scoring.js';
+
+function formatAssessment(row) {
+  return {
+    _id: row.id, id: row.id,
+    patientId: row.patient_id,
+    clinicianId: row.clinician_id,
+    type: row.type,
+    responses: row.responses,
+    totalScore: row.total_score,
+    severity: row.severity,
+    severityLevel: row.severity_level,
+    clusterScores: row.cluster_scores,
+    clustersMet: row.clusters_met,
+    diagnosis: row.diagnosis,
+    clinicalFlags: row.clinical_flags,
+    recommendations: row.recommendations,
+    notes: row.notes,
+    administeredAt: row.administered_at,
+  };
+}
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -15,16 +34,15 @@ export default async function handler(req, res) {
   }
 
   try {
-    await dbConnect();
+    await ensureSchema();
+    const sql = getDb();
 
     const { userId } = requireAuth(req);
 
     // GET: list all assessments for the clinician
     if (req.method === 'GET') {
-      const assessments = await Assessment.find({ clinicianId: userId })
-        .sort({ administeredAt: -1 })
-        .limit(100);
-      return res.status(200).json(assessments);
+      const rows = await sql`SELECT * FROM assessments WHERE clinician_id = ${userId} ORDER BY administered_at DESC LIMIT 100`;
+      return res.status(200).json(rows.map(formatAssessment));
     }
 
     // POST: create new assessment
@@ -34,13 +52,10 @@ export default async function handler(req, res) {
       throw { status: 400, message: 'patientId, type, and responses are required' };
     }
 
-    const patient = await Patient.findById(patientId);
-    if (!patient) {
+    // Verify patient ownership
+    const patientRows = await sql`SELECT id FROM patients WHERE id = ${patientId} AND clinician_id = ${userId}`;
+    if (patientRows.length === 0) {
       throw { status: 404, message: 'Patient not found' };
-    }
-
-    if (patient.clinicianId.toString() !== userId) {
-      throw { status: 403, message: 'Not authorized to access this patient' };
     }
 
     let scoringResults = {};
@@ -58,30 +73,29 @@ export default async function handler(req, res) {
 
     const diagnosisReport = generateDiagnosis(typeKey, scoringResults);
 
-    const assessment = await Assessment.create({
-      patientId,
-      clinicianId: userId,
-      type,
-      responses,
-      notes,
-      totalScore: scoringResults.totalScore,
-      severity: scoringResults.severity,
-      severityLevel: scoringResults.severityLevel,
-      clinicalFlags: scoringResults.clinicalFlags,
-      recommendations: scoringResults.recommendations,
-      diagnosis: scoringResults.diagnosis,
-      clusterScores: scoringResults.clusterScores
-        ? {
-            B: scoringResults.clusterScores.B?.total ?? scoringResults.clusterScores.B,
-            C: scoringResults.clusterScores.C?.total ?? scoringResults.clusterScores.C,
-            D: scoringResults.clusterScores.D?.total ?? scoringResults.clusterScores.D,
-            E: scoringResults.clusterScores.E?.total ?? scoringResults.clusterScores.E,
-          }
-        : undefined,
-      clustersMet: scoringResults.clustersMet || undefined,
-    });
+    // Simplify cluster scores - extract .total from each cluster object if it's an object
+    const clusterScoresSimple = scoringResults.clusterScores ? {
+      B: scoringResults.clusterScores.B?.total ?? scoringResults.clusterScores.B,
+      C: scoringResults.clusterScores.C?.total ?? scoringResults.clusterScores.C,
+      D: scoringResults.clusterScores.D?.total ?? scoringResults.clusterScores.D,
+      E: scoringResults.clusterScores.E?.total ?? scoringResults.clusterScores.E,
+    } : null;
 
-    res.status(201).json(assessment);
+    const rows = await sql`INSERT INTO assessments
+      (patient_id, clinician_id, type, responses, total_score, severity, severity_level,
+       cluster_scores, clusters_met, diagnosis, clinical_flags, recommendations, notes)
+      VALUES (${patientId}, ${userId}, ${type},
+        ${JSON.stringify(responses)}::jsonb,
+        ${scoringResults.totalScore}, ${scoringResults.severity}, ${scoringResults.severityLevel},
+        ${clusterScoresSimple ? JSON.stringify(clusterScoresSimple) : null}::jsonb,
+        ${scoringResults.clustersMet ? JSON.stringify(scoringResults.clustersMet) : null}::jsonb,
+        ${scoringResults.diagnosis},
+        ${JSON.stringify(scoringResults.clinicalFlags)}::jsonb,
+        ${JSON.stringify(scoringResults.recommendations)}::jsonb,
+        ${notes || null})
+      RETURNING *`;
+
+    res.status(201).json(formatAssessment(rows[0]));
   } catch (err) {
     const status = err.status || 500;
     res.status(status).json({ error: err.message || 'Server error' });

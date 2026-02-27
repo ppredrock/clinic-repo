@@ -1,8 +1,26 @@
-import dbConnect from '../../_lib/db.js';
+import getDb from '../../_lib/db.js';
+import { ensureSchema } from '../../_lib/schema.js';
 import { requireAuth } from '../../_lib/auth.js';
-import Assessment from '../../_lib/models/Assessment.js';
-import Patient from '../../_lib/models/Patient.js';
-import Session from '../../_lib/models/Session.js';
+
+function formatAssessment(row) {
+  return {
+    _id: row.id, id: row.id,
+    patientId: row.patient_id,
+    clinicianId: row.clinician_id,
+    type: row.type,
+    responses: row.responses,
+    totalScore: row.total_score,
+    severity: row.severity,
+    severityLevel: row.severity_level,
+    clusterScores: row.cluster_scores,
+    clustersMet: row.clusters_met,
+    diagnosis: row.diagnosis,
+    clinicalFlags: row.clinical_flags,
+    recommendations: row.recommendations,
+    notes: row.notes,
+    administeredAt: row.administered_at,
+  };
+}
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -15,22 +33,21 @@ export default async function handler(req, res) {
   }
 
   try {
-    await dbConnect();
+    await ensureSchema();
+    const sql = getDb();
 
     const { userId } = requireAuth(req);
     const { patientId } = req.query;
 
-    const patient = await Patient.findById(patientId);
-    if (!patient) {
+    // Verify patient ownership
+    const patientRows = await sql`SELECT id FROM patients WHERE id = ${patientId} AND clinician_id = ${userId}`;
+    if (patientRows.length === 0) {
       throw { status: 404, message: 'Patient not found' };
     }
 
-    if (patient.clinicianId.toString() !== userId) {
-      throw { status: 403, message: 'Not authorized to access this patient' };
-    }
-
     // All assessments sorted by date ascending (for chart display)
-    const assessments = await Assessment.find({ patientId }).sort({ administeredAt: 1 });
+    const assessmentRows = await sql`SELECT * FROM assessments WHERE patient_id = ${patientId} ORDER BY administered_at ASC`;
+    const assessments = assessmentRows.map(formatAssessment);
 
     // Count of each severity level across all assessments
     const severityCounts = {};
@@ -44,20 +61,17 @@ export default async function handler(req, res) {
     const types = ['PHQ-9', 'GAD-7', 'PCL-5'];
 
     for (const type of types) {
-      const latest = await Assessment.findOne({ patientId, type }).sort({ administeredAt: -1 });
-      if (latest) {
-        latestByType[type] = latest;
+      const rows = await sql`SELECT * FROM assessments WHERE patient_id = ${patientId} AND type = ${type} ORDER BY administered_at DESC LIMIT 1`;
+      if (rows.length > 0) {
+        latestByType[type] = formatAssessment(rows[0]);
       }
     }
 
     // Mood trend from sessions
-    const sessions = await Session.find({ patientId, moodRating: { $exists: true, $ne: null } })
-      .sort({ sessionDate: 1 })
-      .select('sessionDate moodRating');
-
-    const moodTrend = sessions.map((s) => ({
-      sessionDate: s.sessionDate,
-      moodRating: s.moodRating,
+    const moodRows = await sql`SELECT session_date, mood_rating FROM sessions WHERE patient_id = ${patientId} AND mood_rating IS NOT NULL ORDER BY session_date ASC`;
+    const moodTrend = moodRows.map((s) => ({
+      sessionDate: s.session_date,
+      moodRating: s.mood_rating,
     }));
 
     res.status(200).json({

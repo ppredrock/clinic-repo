@@ -1,16 +1,10 @@
-import mongoose from 'mongoose';
+import { neon } from '@neondatabase/serverless';
 
-let cached = global._mongooseCache;
-if (!cached) {
-  cached = global._mongooseCache = { conn: null, promise: null };
-}
+let sql;
 
-export default async function dbConnect() {
-  if (cached.conn) return cached.conn;
-
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(process.env.MONGODB_URI).then((m) => m);
+export default function getDb() {
+  if (!sql) {
+    sql = neon(process.env.DATABASE_URL);
   }
-  cached.conn = await cached.promise;
-  return cached.conn;
+  return sql;
 }
