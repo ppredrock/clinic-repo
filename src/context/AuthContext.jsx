@@ -3,14 +3,25 @@ import api from '../api/axios';
 
 const AuthContext = createContext(null);
 
+function getStoredToken() {
+  return localStorage.getItem('token') || sessionStorage.getItem('token');
+}
+
+function clearStoredAuth() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
+  sessionStorage.removeItem('token');
+  sessionStorage.removeItem('user');
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('token'));
+  const [token, setToken] = useState(getStoredToken);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const validateToken = async () => {
-      const storedToken = localStorage.getItem('token');
+      const storedToken = getStoredToken();
       if (!storedToken) {
         setLoading(false);
         return;
@@ -21,8 +32,7 @@ export function AuthProvider({ children }) {
         setUser(response.data.user || response.data);
         setToken(storedToken);
       } catch (err) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+        clearStoredAuth();
         setUser(null);
         setToken(null);
       } finally {
@@ -33,10 +43,15 @@ export function AuthProvider({ children }) {
     validateToken();
   }, []);
 
-  const login = async (email, password) => {
-    const response = await api.post('/auth/login', { email, password });
+  const login = async (email, password, rememberMe = true) => {
+    const response = await api.post('/auth/login', { email, password, rememberMe });
     const { token: newToken, user: newUser } = response.data;
-    localStorage.setItem('token', newToken);
+    clearStoredAuth();
+    if (rememberMe) {
+      localStorage.setItem('token', newToken);
+    } else {
+      sessionStorage.setItem('token', newToken);
+    }
     setToken(newToken);
     setUser(newUser);
     return response.data;
@@ -45,6 +60,7 @@ export function AuthProvider({ children }) {
   const register = async (data) => {
     const response = await api.post('/auth/register', data);
     const { token: newToken, user: newUser } = response.data;
+    clearStoredAuth();
     localStorage.setItem('token', newToken);
     setToken(newToken);
     setUser(newUser);
@@ -52,8 +68,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    clearStoredAuth();
     setToken(null);
     setUser(null);
   };

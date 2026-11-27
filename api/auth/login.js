@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     await ensureSchema();
     const sql = getDb();
 
-    const { email, password } = req.body;
+    const { email, password, rememberMe } = req.body;
 
     if (!email || !password) {
       throw { status: 400, message: 'Email and password are required' };
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     const token = jwt.sign(
       { userId: user.id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: rememberMe ? '30d' : '1d' }
     );
 
     res.status(200).json({
