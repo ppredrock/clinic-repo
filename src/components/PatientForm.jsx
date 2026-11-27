@@ -80,9 +80,11 @@ export default function PatientForm({ patient, onSubmit, onCancel }) {
   const validate = () => {
     const newErrors = {};
     if (!form.firstName.trim()) newErrors.firstName = 'First name is required';
-    if (!form.lastName.trim()) newErrors.lastName = 'Last name is required';
-    if (!form.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
-    if (!form.gender) newErrors.gender = 'Gender is required';
+    if (!patient) {
+      if (!form.lastName.trim()) newErrors.lastName = 'Last name is required';
+      if (!form.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
+      if (!form.gender) newErrors.gender = 'Gender is required';
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
