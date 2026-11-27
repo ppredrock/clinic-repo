@@ -21,7 +21,9 @@ export default function Login() {
       navigate('/');
     } catch (err) {
       setError(
-        err.response?.data?.message || 'Invalid credentials. Please try again.'
+        err.response?.data?.error ||
+          err.response?.data?.message ||
+          'Invalid credentials. Please try again.'
       );
     } finally {
       setLoading(false);

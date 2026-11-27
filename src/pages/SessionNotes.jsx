@@ -70,7 +70,11 @@ export default function SessionNotes() {
       });
       navigate(`/patients/${patientId}`);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to save session notes.');
+      setError(
+        err.response?.data?.error ||
+          err.response?.data?.message ||
+          'Failed to save session notes.'
+      );
       console.error(err);
     } finally {
       setSubmitting(false);
