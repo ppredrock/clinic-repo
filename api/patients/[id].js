@@ -1,24 +1,7 @@
 import { requireAuth } from '../_lib/auth.js';
 import getDb from '../_lib/db.js';
 import { ensureSchema } from '../_lib/schema.js';
-
-function formatPatient(row) {
-  return {
-    _id: row.id,
-    id: row.id,
-    clinicianId: row.clinician_id,
-    firstName: row.first_name,
-    lastName: row.last_name,
-    dateOfBirth: row.date_of_birth,
-    gender: row.gender,
-    contactEmail: row.contact_email,
-    contactPhone: row.contact_phone,
-    referralSource: row.referral_source,
-    presentingConcerns: row.presenting_concerns || [],
-    status: row.status,
-    createdAt: row.created_at,
-  };
-}
+import { formatPatient, serializeJson } from '../_lib/formatters.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -71,7 +54,7 @@ export default async function handler(req, res) {
           contact_email = COALESCE(${contactEmail || null}, contact_email),
           contact_phone = COALESCE(${contactPhone || null}, contact_phone),
           referral_source = COALESCE(${referralSource || null}, referral_source),
-          presenting_concerns = COALESCE(${presentingConcerns || null}, presenting_concerns),
+          presenting_concerns = COALESCE(${presentingConcerns !== undefined ? serializeJson(presentingConcerns, '[]') : null}, presenting_concerns),
           status = COALESCE(${status || null}, status)
         WHERE id = ${id} AND clinician_id = ${userId}
         RETURNING *

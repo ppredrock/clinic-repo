@@ -1,70 +1,82 @@
 import getDb from './db.js';
 
-export async function ensureSchema() {
+let schemaPromise = null;
+
+async function createTables() {
   const sql = getDb();
 
   await sql`
     CREATE TABLE IF NOT EXISTS users (
-      id SERIAL PRIMARY KEY,
-      name VARCHAR(255) NOT NULL,
-      email VARCHAR(255) UNIQUE NOT NULL,
-      password VARCHAR(255) NOT NULL,
-      specialization VARCHAR(255),
-      license_number VARCHAR(255),
-      created_at TIMESTAMP DEFAULT NOW()
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password TEXT NOT NULL,
+      specialization TEXT,
+      license_number TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `;
 
   await sql`
     CREATE TABLE IF NOT EXISTS patients (
-      id SERIAL PRIMARY KEY,
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
       clinician_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-      first_name VARCHAR(255) NOT NULL,
-      last_name VARCHAR(255) NOT NULL,
-      date_of_birth DATE,
-      gender VARCHAR(50),
-      contact_email VARCHAR(255),
-      contact_phone VARCHAR(50),
-      referral_source VARCHAR(255),
-      presenting_concerns TEXT[],
-      status VARCHAR(20) DEFAULT 'active' CHECK (status IN ('active', 'discharged', 'on-hold')),
-      created_at TIMESTAMP DEFAULT NOW()
+      first_name TEXT NOT NULL,
+      last_name TEXT NOT NULL,
+      date_of_birth TEXT,
+      gender TEXT,
+      contact_email TEXT,
+      contact_phone TEXT,
+      referral_source TEXT,
+      presenting_concerns TEXT,
+      status TEXT DEFAULT 'active' CHECK (status IN ('active', 'discharged', 'on-hold')),
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `;
 
   await sql`
     CREATE TABLE IF NOT EXISTS assessments (
-      id SERIAL PRIMARY KEY,
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_id INTEGER REFERENCES patients(id) ON DELETE CASCADE,
       clinician_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-      type VARCHAR(10) NOT NULL CHECK (type IN ('PHQ-9', 'GAD-7', 'PCL-5')),
-      responses JSONB NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('PHQ-9', 'GAD-7', 'PCL-5')),
+      responses TEXT NOT NULL,
       total_score INTEGER,
-      severity VARCHAR(50),
+      severity TEXT,
       severity_level INTEGER,
-      cluster_scores JSONB,
-      clusters_met JSONB,
+      cluster_scores TEXT,
+      clusters_met TEXT,
       diagnosis TEXT,
-      clinical_flags JSONB,
-      recommendations JSONB,
+      clinical_flags TEXT,
+      recommendations TEXT,
       notes TEXT,
-      administered_at TIMESTAMP DEFAULT NOW()
+      administered_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `;
 
   await sql`
     CREATE TABLE IF NOT EXISTS sessions (
-      id SERIAL PRIMARY KEY,
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
       patient_id INTEGER REFERENCES patients(id) ON DELETE CASCADE,
       clinician_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-      session_date DATE DEFAULT CURRENT_DATE,
+      session_date TEXT DEFAULT CURRENT_DATE,
       session_number INTEGER,
       notes TEXT,
       mood_rating INTEGER CHECK (mood_rating >= 1 AND mood_rating <= 10),
-      risk_level VARCHAR(20) DEFAULT 'none' CHECK (risk_level IN ('none', 'low', 'moderate', 'high')),
-      interventions_used TEXT[],
+      risk_level TEXT DEFAULT 'none' CHECK (risk_level IN ('none', 'low', 'moderate', 'high')),
+      interventions_used TEXT,
       next_session_goals TEXT,
-      created_at TIMESTAMP DEFAULT NOW()
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `;
+}
+
+export async function ensureSchema() {
+  if (!schemaPromise) {
+    schemaPromise = createTables().catch((err) => {
+      schemaPromise = null;
+      throw err;
+    });
+  }
+  return schemaPromise;
 }

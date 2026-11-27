@@ -1,22 +1,7 @@
 import getDb from '../../_lib/db.js';
 import { ensureSchema } from '../../_lib/schema.js';
 import { requireAuth } from '../../_lib/auth.js';
-
-function formatSession(row) {
-  return {
-    _id: row.id, id: row.id,
-    patientId: row.patient_id,
-    clinicianId: row.clinician_id,
-    sessionDate: row.session_date,
-    sessionNumber: row.session_number,
-    notes: row.notes,
-    moodRating: row.mood_rating,
-    riskLevel: row.risk_level,
-    interventionsUsed: row.interventions_used || [],
-    nextSessionGoals: row.next_session_goals,
-    createdAt: row.created_at,
-  };
-}
+import { formatSession } from '../../_lib/formatters.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {

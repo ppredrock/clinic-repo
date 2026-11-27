@@ -1,27 +1,8 @@
 import getDb from '../_lib/db.js';
 import { ensureSchema } from '../_lib/schema.js';
 import { requireAuth } from '../_lib/auth.js';
+import { formatAssessment } from '../_lib/formatters.js';
 import { scorePHQ9, scoreGAD7, scorePCL5, generateDiagnosis } from '../_lib/scoring.js';
-
-function formatAssessment(row) {
-  return {
-    _id: row.id, id: row.id,
-    patientId: row.patient_id,
-    clinicianId: row.clinician_id,
-    type: row.type,
-    responses: row.responses,
-    totalScore: row.total_score,
-    severity: row.severity,
-    severityLevel: row.severity_level,
-    clusterScores: row.cluster_scores,
-    clustersMet: row.clusters_met,
-    diagnosis: row.diagnosis,
-    clinicalFlags: row.clinical_flags,
-    recommendations: row.recommendations,
-    notes: row.notes,
-    administeredAt: row.administered_at,
-  };
-}
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -85,13 +66,13 @@ export default async function handler(req, res) {
       (patient_id, clinician_id, type, responses, total_score, severity, severity_level,
        cluster_scores, clusters_met, diagnosis, clinical_flags, recommendations, notes)
       VALUES (${patientId}, ${userId}, ${type},
-        ${JSON.stringify(responses)}::jsonb,
+        ${JSON.stringify(responses)},
         ${scoringResults.totalScore}, ${scoringResults.severity}, ${scoringResults.severityLevel},
-        ${clusterScoresSimple ? JSON.stringify(clusterScoresSimple) : null}::jsonb,
-        ${scoringResults.clustersMet ? JSON.stringify(scoringResults.clustersMet) : null}::jsonb,
+        ${clusterScoresSimple ? JSON.stringify(clusterScoresSimple) : null},
+        ${scoringResults.clustersMet ? JSON.stringify(scoringResults.clustersMet) : null},
         ${scoringResults.diagnosis},
-        ${JSON.stringify(scoringResults.clinicalFlags)}::jsonb,
-        ${JSON.stringify(scoringResults.recommendations)}::jsonb,
+        ${JSON.stringify(scoringResults.clinicalFlags)},
+        ${JSON.stringify(scoringResults.recommendations)},
         ${notes || null})
       RETURNING *`;
 

@@ -1,26 +1,7 @@
 import getDb from '../../_lib/db.js';
 import { ensureSchema } from '../../_lib/schema.js';
 import { requireAuth } from '../../_lib/auth.js';
-
-function formatAssessment(row) {
-  return {
-    _id: row.id, id: row.id,
-    patientId: row.patient_id,
-    clinicianId: row.clinician_id,
-    type: row.type,
-    responses: row.responses,
-    totalScore: row.total_score,
-    severity: row.severity,
-    severityLevel: row.severity_level,
-    clusterScores: row.cluster_scores,
-    clustersMet: row.clusters_met,
-    diagnosis: row.diagnosis,
-    clinicalFlags: row.clinical_flags,
-    recommendations: row.recommendations,
-    notes: row.notes,
-    administeredAt: row.administered_at,
-  };
-}
+import { formatAssessment } from '../../_lib/formatters.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {

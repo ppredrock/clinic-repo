@@ -1,22 +1,7 @@
 import getDb from '../_lib/db.js';
 import { ensureSchema } from '../_lib/schema.js';
 import { requireAuth } from '../_lib/auth.js';
-
-function formatSession(row) {
-  return {
-    _id: row.id, id: row.id,
-    patientId: row.patient_id,
-    clinicianId: row.clinician_id,
-    sessionDate: row.session_date,
-    sessionNumber: row.session_number,
-    notes: row.notes,
-    moodRating: row.mood_rating,
-    riskLevel: row.risk_level,
-    interventionsUsed: row.interventions_used || [],
-    nextSessionGoals: row.next_session_goals,
-    createdAt: row.created_at,
-  };
-}
+import { formatSession, serializeJson } from '../_lib/formatters.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -60,7 +45,7 @@ export default async function handler(req, res) {
       notes = ${notes !== undefined ? notes : current.notes},
       mood_rating = ${moodRating !== undefined ? moodRating : current.mood_rating},
       risk_level = ${riskLevel !== undefined ? riskLevel : current.risk_level},
-      interventions_used = ${interventionsUsed !== undefined ? interventionsUsed : current.interventions_used},
+      interventions_used = ${interventionsUsed !== undefined ? serializeJson(interventionsUsed, '[]') : current.interventions_used},
       next_session_goals = ${nextSessionGoals !== undefined ? nextSessionGoals : current.next_session_goals}
       WHERE id = ${id} AND clinician_id = ${userId}
       RETURNING *`;
