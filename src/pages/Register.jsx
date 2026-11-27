@@ -40,34 +40,39 @@ export default function Register() {
   };
 
   const inputClass =
-    'block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
+    'block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 transition-all';
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-white to-teal-50/40 px-4 py-12">
       <div className="w-full max-w-md">
-        {/* Logo */}
+        {/* Brand */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-indigo-100 rounded-xl mb-4">
-            <HiCpuChip className="w-8 h-8 text-indigo-600" />
+          <div className="inline-flex items-center justify-center w-12 h-12 bg-slate-900 rounded-2xl shadow-sm mb-4">
+            <HiCpuChip className="w-6 h-6 text-teal-400" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">ClinPsych</h1>
-          <p className="text-sm text-gray-500 mt-1">Create your clinician account</p>
+          <h1 className="font-display text-2xl font-bold text-slate-900">ClinPsych</h1>
+          <p className="text-sm text-slate-500 mt-1">Create your clinician account</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-6">Register</h2>
+        <div className="bg-white rounded-2xl shadow-[0_4px_24px_rgba(15,23,42,0.06)] border border-slate-200/80 p-8">
+          <h2 className="font-display text-xl font-semibold text-slate-900 mb-1">
+            Register
+          </h2>
+          <p className="text-xs text-slate-500 mb-6">
+            Set up your clinical workspace profile
+          </p>
 
           {error && (
-            <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200">
-              <p className="text-sm text-red-700">{error}</p>
+            <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <p className="text-sm text-rose-700">{error}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Full Name <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Full Name <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -81,8 +86,8 @@ export default function Register() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Email Address <span className="text-rose-500">*</span>
               </label>
               <input
                 type="email"
@@ -96,8 +101,8 @@ export default function Register() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Password <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Password <span className="text-rose-500">*</span>
               </label>
               <input
                 type="password"
@@ -111,47 +116,49 @@ export default function Register() {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Specialization
-              </label>
-              <input
-                type="text"
-                name="specialization"
-                value={form.specialization}
-                onChange={handleChange}
-                className={inputClass}
-                placeholder="e.g., Clinical Psychology, Psychiatry"
-              />
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Specialization
+                </label>
+                <input
+                  type="text"
+                  name="specialization"
+                  value={form.specialization}
+                  onChange={handleChange}
+                  className={inputClass}
+                  placeholder="Clinical Psych"
+                />
+              </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                License Number
-              </label>
-              <input
-                type="text"
-                name="licenseNumber"
-                value={form.licenseNumber}
-                onChange={handleChange}
-                className={inputClass}
-                placeholder="e.g., PSY-12345"
-              />
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  License Number
+                </label>
+                <input
+                  type="text"
+                  name="licenseNumber"
+                  value={form.licenseNumber}
+                  onChange={handleChange}
+                  className={inputClass}
+                  placeholder="PSY-12345"
+                />
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex justify-center py-2.5 px-4 rounded-lg text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full mt-2 flex justify-center py-2.5 px-4 rounded-xl text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-xs"
             >
               {loading ? 'Creating account...' : 'Create Account'}
             </button>
           </form>
         </div>
 
-        <p className="text-center mt-6 text-sm text-gray-500">
+        <p className="text-center mt-6 text-sm text-slate-500">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-indigo-600 hover:text-indigo-500">
+          <Link to="/login" className="font-semibold text-slate-900 hover:text-teal-700 transition-colors">
             Sign in
           </Link>
         </p>
