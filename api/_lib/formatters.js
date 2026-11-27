@@ -69,3 +69,18 @@ export function formatSession(row) {
     createdAt: row.created_at,
   };
 }
+
+export function formatClinicalReport(row) {
+  return {
+    _id: row.id,
+    id: row.id,
+    patientId: row.patient_id,
+    clinicianId: row.clinician_id,
+    title: row.title,
+    reportType: row.report_type,
+    content: row.content,
+    structuredData: parseJson(row.structured_data, null),
+    sourceFile: row.source_file,
+    createdAt: row.created_at,
+  };
+}

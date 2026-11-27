@@ -69,6 +69,20 @@ async function createTables() {
       created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )
   `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS clinical_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      patient_id INTEGER REFERENCES patients(id) ON DELETE CASCADE,
+      clinician_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      title TEXT NOT NULL,
+      report_type TEXT NOT NULL,
+      content TEXT NOT NULL,
+      structured_data TEXT,
+      source_file TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
 }
 
 export async function ensureSchema() {
