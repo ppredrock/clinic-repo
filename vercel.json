@@ -3,6 +3,8 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
+    { "source": "/api/sessions/patient/:patientId", "destination": "/api/sessions?patientId=:patientId" },
+    { "source": "/api/reports/patient/:patientId", "destination": "/api/reports?patientId=:patientId" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
